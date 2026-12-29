@@ -9,7 +9,10 @@ export type { EngineStatus };
 /** Runs a command to completion and returns its stdout (with a timeout, since this runs at startup). */
 export const execCapture: Exec = (command, args) => {
   const out: string[] = [];
-  const run = runProcess({ command, args, cwd: process.cwd(), env: { NO_COLOR: '1' } }, { onLine: (l) => out.push(l) });
+  const run = runProcess(
+    { command, args, cwd: process.cwd(), env: { NO_COLOR: '1' } },
+    { onLine: (l) => out.push(l), onStderr: (l) => out.push(l) },
+  );
   const timer = setTimeout(() => run.cancel(), 15_000);
   return run.done.then((r) => {
     clearTimeout(timer);
