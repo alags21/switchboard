@@ -56,12 +56,5 @@ export interface EngineAdapter extends EngineInfo {
   parseAuthStatus(stdout: string, exitCode: number | null): AuthStatus;
 }
 
-export interface AuthStatus {
-  loggedIn: boolean;
-  /** e.g. "Claude subscription", "ChatGPT". */
-  method?: string;
-  account?: string;
-  /** Epoch ms when the login expires, if known. */
-  expiresAt?: number;
-  detail?: string;
-}
+export type { AuthStatus } from '@shared/ipc';
+import type { AuthStatus } from '@shared/ipc';

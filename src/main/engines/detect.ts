@@ -1,17 +1,10 @@
-import type { EngineId } from '@shared/events';
+import type { EngineStatus } from '@shared/ipc';
 import type { AuthStatus, EngineAdapter } from './types';
 import { runProcess } from '../process/runner';
 
 export type Exec = (command: string, args: string[]) => Promise<{ stdout: string; exitCode: number | null }>;
 
-export interface EngineStatus {
-  id: EngineId;
-  installed: boolean;
-  path?: string;
-  version?: string;
-  auth?: AuthStatus;
-  installHint?: string;
-}
+export type { EngineStatus };
 
 /** Runs a command to completion and returns its stdout (with a timeout, since this runs at startup). */
 export const execCapture: Exec = (command, args) => {

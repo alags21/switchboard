@@ -207,6 +207,20 @@ describe('SessionManager', () => {
     expect(h.events.get(meta.id)![0]).toMatchObject({ type: 'run.started', mode: 'auto' });
   });
 
+  it('adds route changes to running Auto sessions only', async () => {
+    const h = harness();
+    h.setEnv({ FAKE_FIXTURE: join(FIX, 'claude', 'partial.jsonl'), FAKE_HANG: '1' });
+    const auto = h.mgr.start(req({ mode: 'auto' }));
+    const direct = h.mgr.start(req());
+    h.mgr.routeChanged({ backend: 'local', reason: 'probe failed (no connection)' });
+    expect(h.events.get(auto.id)!.filter((e) => e.type === 'route.changed')).toEqual([
+      expect.objectContaining({ type: 'route.changed', backend: 'local', reason: 'probe failed (no connection)' }),
+    ]);
+    expect(h.events.get(direct.id)!.some((e) => e.type === 'route.changed')).toBe(false);
+    h.mgr.shutdown();
+    await h.mgr.waitForTurn(auto.id);
+  });
+
   it('auto mode is only for Claude Code and needs the router', () => {
     expect(() => harness().mgr.start(req({ mode: 'auto', engine: 'codex' }))).toThrow(/Claude Code/);
     expect(() => harness({ autoUrl: null }).mgr.start(req({ mode: 'auto' }))).toThrow(/router/i);

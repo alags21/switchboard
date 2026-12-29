@@ -128,6 +128,22 @@ export class SessionManager {
     }
   }
 
+  /** Records a router switch in every running Auto session's timeline. */
+  routeChanged(change: { backend: 'cloud' | 'local'; reason: string }): void {
+    for (const id of this.active.keys()) {
+      if (this.get(id)?.mode === 'auto') this.emit(id, { type: 'route.changed', ...change });
+    }
+  }
+
+  /** Deletes a session that isn't running. */
+  remove(id: string): void {
+    const meta = this.mustGet(id);
+    if (meta.status === 'running' || meta.status === 'queued')
+      throw new Error('Cancel the session before deleting it.');
+    this.deps.store.remove(id);
+    this.seq.delete(id);
+  }
+
   /** Cancels everything (app quit). */
   shutdown(): void {
     for (const p of [...this.localQueue]) this.cancel(p.sessionId);
