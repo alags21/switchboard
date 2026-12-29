@@ -9,11 +9,11 @@ middle of a multi-step agent task, a stream cut mid-answer, mixed Claude/local h
 
 ## Modules (`src/main/router/`)
 
-| File | Contents |
-|---|---|
-| `transforms.ts` | Pure request rewrites: `toCloud(body)`, `toLocal(body, opts)`, `estimateTokens(body)` |
-| `state.ts` | Pure state machine `RouteState`: which backend to use, from probe results, request failures and the mode |
-| `server.ts` | `startRouter(opts)`: the HTTP proxy, the probe loop, status endpoints |
+| File            | Contents                                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| `transforms.ts` | Pure request rewrites: `toCloud(body)`, `toLocal(body, opts)`, `estimateTokens(body)`                    |
+| `state.ts`      | Pure state machine `RouteState`: which backend to use, from probe results, request failures and the mode |
+| `server.ts`     | `startRouter(opts)`: the HTTP proxy, the probe loop, status endpoints                                    |
 
 ### `transforms.ts`
 
@@ -24,6 +24,7 @@ estimateTokens(body: AnthropicRequest): number               // ceil(JSON length
 ```
 
 `toCloud`:
+
 1. Remove thinking blocks with an empty or missing `signature` from assistant messages (the local model wrote them;
    Anthropic rejects them). An assistant message left with no content gets `[{type:'text', text:'(no text)'}]`.
 2. If the request has `thinking` and the last assistant message's first block is not `thinking` or
@@ -31,6 +32,7 @@ estimateTokens(body: AnthropicRequest): number               // ceil(JSON length
 3. Everything else unchanged.
 
 `toLocal`:
+
 1. `model` becomes `opts.model`.
 2. Remove all `thinking` and `redacted_thinking` blocks from assistant messages (same empty-content rule).
 3. Remove tools without `input_schema` (server-side tools like web search).
@@ -56,6 +58,7 @@ state.snapshot(): { mode, online, backend, latencyMs, reason, since, fails, good
 ```
 
 Rules:
+
 - Starts online (`backend` cloud in auto mode).
 - A probe counts as **bad** if `ok` is false or `latencyMs > maxLatencyMs`; otherwise good. Bad resets the good count;
   good resets the bad count.
@@ -85,6 +88,7 @@ startRouter(opts: {
 ```
 
 Behaviour:
+
 - `GET /router/status` → JSON `state.snapshot()`. `POST /router/mode?m=auto|cloud|local` → sets the mode, returns the
   snapshot.
 - Probe loop: every `probeIntervalMs`, `HEAD <upstream>/` with a timeout of `2 × maxLatencyMs`; any HTTP response is
