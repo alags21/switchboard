@@ -21,6 +21,8 @@ export function sanitizeText(text, { home, cwd }) {
     pairs.push([from, to]);
     pairs.push([from.replaceAll('\\', '\\\\'), to.replaceAll('\\', '\\\\')]);
     pairs.push([from.replaceAll('\\', '/'), to.replaceAll('\\', '/')]);
+    // Claude Code names project folders after the path with every non-alphanumeric character as '-'.
+    pairs.push([from.replace(/[^A-Za-z0-9]/g, '-'), to.replace(/[^A-Za-z0-9]/g, '-')]);
   };
   add(cwd, 'C:\\work\\demo');
   add(home, 'C:\\Users\\user');
