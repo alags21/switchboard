@@ -25,8 +25,8 @@ const LOCAL_SSE = [
   'event: message_stop\ndata: {"type":"message_stop"}\n\n',
 ];
 
-const SECRET_TOKEN = 'sk-ant-oat01-SECRET-oauth-token';
-const SECRET_KEY = 'sk-ant-api03-SECRET-api-key';
+const SECRET_TOKEN = 'fake-oauth-token-SECRET';
+const SECRET_KEY = 'fake-api-key-SECRET';
 const CLIENT_HEADERS = {
   authorization: `Bearer ${SECRET_TOKEN}`,
   'x-api-key': SECRET_KEY,
