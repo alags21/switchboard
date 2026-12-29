@@ -24,13 +24,13 @@ npm run check       # lint + typecheck + unit, what CI runs first
 
 ## Layout
 
-| Path | What |
-|---|---|
-| `src/**/*.test.ts(x)` | Unit tests next to the code |
-| `tests/integration/` | Multi-module tests with real servers/processes (router, session manager with fake CLIs) |
-| `tests/e2e/` | Playwright tests of the built app |
-| `tests/fixtures/` | Recorded CLI output (sanitized) and expected events |
-| `tests/fake-cli/` | Small Node scripts that behave like `claude`/`codex`/`qwen` for E2E |
+| Path                  | What                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `src/**/*.test.ts(x)` | Unit tests next to the code                                                             |
+| `tests/integration/`  | Multi-module tests with real servers/processes (router, session manager with fake CLIs) |
+| `tests/e2e/`          | Playwright tests of the built app                                                       |
+| `tests/fixtures/`     | Recorded CLI output (sanitized) and expected events                                     |
+| `tests/fake-cli/`     | Small Node scripts that behave like `claude`/`codex`/`qwen` for E2E                     |
 
 ## CI
 

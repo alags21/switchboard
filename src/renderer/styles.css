@@ -1,0 +1,51 @@
+:root {
+  --bg: #0e0f11;
+  --panel: #16181c;
+  --panel-2: #111316;
+  --line: #262a30;
+  --text: #e7e9ec;
+  --muted: #9aa1ab;
+  --claude: #e3926b;
+  --codex: #8ab4ff;
+  --local: #5edba8;
+  --warn: #f2c46d;
+  --danger: #f28b82;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+  background: #121417;
+}
+
+.brand {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.placeholder {
+  padding: 24px;
+  color: var(--muted);
+}
