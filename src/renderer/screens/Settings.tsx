@@ -54,9 +54,11 @@ export function SettingsScreen() {
               <span className={e.installed && e.auth?.loggedIn ? 'ok' : 'warn'}>
                 {!e.installed
                   ? 'Not installed'
-                  : e.auth?.loggedIn
-                    ? `Signed in${e.auth.method ? ` (${e.auth.method})` : ''}${e.auth.account ? ` as ${e.auth.account}` : ''}`
-                    : 'Not signed in'}
+                  : e.id === 'qwen'
+                    ? 'No sign-in needed'
+                    : e.auth?.loggedIn
+                      ? `Signed in${e.auth.method ? ` (${e.auth.method})` : ''}${e.auth.account ? ` as ${e.auth.account}` : ''}`
+                      : 'Not signed in'}
               </span>
             </div>
             <div className="muted small">

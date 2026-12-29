@@ -885,3 +885,12 @@ td {
   padding: 9px 12px;
   border-top: 1px solid #22262b;
 }
+
+.switch-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}

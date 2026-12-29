@@ -55,10 +55,25 @@ export class Services {
       store: new SessionStore(join(opts.userDataDir, 'sessions')),
       resolveBinary: (id) => this.binaryFor(id),
       autoEnv: () => this.router.env(),
+      extraEnv: (engine) => this.engineEnv(engine),
       stallMs: settings.stallMinutes * 60_000,
       onEvent: opts.onSessionEvent,
       onMeta: opts.onSessionMeta,
     });
+  }
+
+  /**
+   * Environment for an engine run. Qwen Code gets the local server from Switchboard's settings through its standard
+   * OPENAI_* variables, unless the user already set them (Qwen Code's own settings file still takes precedence).
+   */
+  engineEnv(id: EngineId): Record<string, string> {
+    if (id !== 'qwen') return {};
+    const local = this.settings.load().local;
+    const env: Record<string, string> = {};
+    if (!process.env.OPENAI_BASE_URL) env.OPENAI_BASE_URL = `${local.baseUrl.replace(/\/+$/, '')}/v1`;
+    if (!process.env.OPENAI_API_KEY) env.OPENAI_API_KEY = 'local';
+    if (!process.env.OPENAI_MODEL) env.OPENAI_MODEL = local.model;
+    return env;
   }
 
   binaryFor(id: EngineId): string | null {
@@ -144,8 +159,11 @@ export class Services {
     return this.localStatus();
   }
 
+  /** Latest system sample (updated by the sampler in index.ts). */
+  system: SystemStatus = { battery: null };
+
   systemStatus(): SystemStatus {
-    return { battery: null };
+    return this.system;
   }
 
   async shutdown(): Promise<void> {
