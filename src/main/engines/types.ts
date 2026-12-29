@@ -1,7 +1,8 @@
 import type { EngineEvent, EngineId } from '@shared/events';
 
 /** How much an engine may do without asking. Headless runs can never answer a prompt (see docs/PLAN.md). */
-export type PermissionLevel = 'read-only' | 'auto-edit' | 'full-auto';
+export type { PermissionLevel } from '@shared/sessions';
+import type { PermissionLevel } from '@shared/sessions';
 
 export interface RunRequest {
   prompt: string;
