@@ -6,12 +6,10 @@ const engineSettings = z
     path: z.string().optional(),
     model: z.string().optional(),
   })
-  .default({});
+  .prefault({});
 
 export const SettingsSchema = z.object({
-  engines: z
-    .object({ claude: engineSettings, codex: engineSettings, qwen: engineSettings })
-    .default({ claude: {}, codex: {}, qwen: {} }),
+  engines: z.object({ claude: engineSettings, codex: engineSettings, qwen: engineSettings }).prefault({}),
   /** Engine pre-selected in Dispatch. "auto" = Claude Code with local fallback. */
   defaultEngine: z.enum(['auto', 'claude', 'codex', 'qwen']).default('auto'),
   defaultPermission: z.enum(['read-only', 'auto-edit', 'full-auto']).default('auto-edit'),
@@ -26,7 +24,7 @@ export const SettingsSchema = z.object({
       holdSeconds: z.number().min(0).default(30),
       probeSeconds: z.number().min(1).default(5),
     })
-    .default({}),
+    .prefault({}),
   local: z
     .object({
       /** Base URL of the local OpenAI- and Anthropic-compatible server. */
@@ -36,7 +34,7 @@ export const SettingsSchema = z.object({
       /** Optional command that starts the local server (run in a minimized window). */
       startCommand: z.string().optional(),
     })
-    .default({}),
+    .prefault({}),
   recentProjects: z.array(z.string()).max(20).default([]),
 });
 
