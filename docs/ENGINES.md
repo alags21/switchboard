@@ -70,8 +70,15 @@ Stream mapping:
 | `stream_event` (only with `--include-partial-messages`)    | nothing: the complete `assistant` message follows                                                                                                                                  |
 | `result`                                                   | `usage` (fields below, cumulative: false) then `turn.finished` {ok: `is_error` false and subtype `success`, result, durationMs: `duration_ms`, numTurns: `num_turns`}              |
 
-`usage` from `result`: inputTokens = `input_tokens`, outputTokens = `output_tokens`, cacheReadTokens =
-`cache_read_input_tokens`, cacheWriteTokens = `cache_creation_input_tokens`, costUsd = `total_cost_usd`.
+`usage` from `result`: summed over the models in `model_usage_since_last_result` (this turn only, subagents
+included): inputTokens = `inputTokens`, outputTokens = `outputTokens`, cacheReadTokens = `cacheReadInputTokens`,
+cacheWriteTokens = `cacheCreationInputTokens`, costUsd = `costUSD`. Only when that object is missing, fall back to
+`result.usage` (`input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`) and
+`total_cost_usd`. Reason (recorded): `result.usage` leaves out subagent tokens, and after `--resume`
+`total_cost_usd` is the running session total while the token counts are per turn.
+
+`agentType` comes from the Agent tool's `input.subagent_type` when present (absent in the recorded run, where only
+`system/task_started` names it); `system/task_started` itself produces no event.
 
 ## Codex (`codex`)
 

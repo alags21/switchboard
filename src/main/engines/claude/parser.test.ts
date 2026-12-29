@@ -162,14 +162,16 @@ describe('claude parser: run.jsonl (subagent, read, edit, shell)', () => {
     ]);
   });
 
+  // Usage comes from model_usage_since_last_result (this turn, all models, subagents included), not result.usage
+  // (8 / 763 here, which leaves out the Explore subagent's tokens).
   it('emits usage (not cumulative) then turn.finished from the result line, as the last two events', () => {
     expect(ofType(events, 'usage')).toEqual([
       {
         type: 'usage',
-        inputTokens: 8,
-        outputTokens: 763,
-        cacheReadTokens: 129234,
-        cacheWriteTokens: 23931,
+        inputTokens: 12,
+        outputTokens: 1122,
+        cacheReadTokens: 163189,
+        cacheWriteTokens: 61282,
         costUsd: 0.21666440000000003,
         cumulative: false,
       },
@@ -228,11 +230,13 @@ describe('claude parser: resume.jsonl (follow-up turn)', () => {
     expect(ofType(events, 'message').map((e) => e.text)).toEqual([
       'I added the docstring `"""Return the sum of a and b."""` to `add()` in `calc.py`.',
     ]);
+    // This turn's cost, from model_usage_since_last_result: total_cost_usd (0.2292674) is the running session total.
     expect(ofType(events, 'usage')[0]).toMatchObject({
       inputTokens: 6,
       outputTokens: 247,
       cacheReadTokens: 84290,
       cacheWriteTokens: 423,
+      costUsd: 0.012603,
       cumulative: false,
     });
     expect(ofType(events, 'turn.finished')).toEqual([
