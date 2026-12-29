@@ -1,6 +1,18 @@
 import { join } from 'node:path';
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
-import { IPC, type AppInfo } from '@shared/ipc';
+import { app, BrowserWindow, shell } from 'electron';
+import { IPC } from '@shared/ipc';
+import { registerIpc } from './ipc';
+import { Services } from './services';
+
+// Tests point the app at temporary data and fake engines (docs/UI.md, "E2E setup").
+if (process.env.SWITCHBOARD_USER_DATA) app.setPath('userData', process.env.SWITCHBOARD_USER_DATA);
+app.setAppUserModelId('com.alags21.switchboard');
+
+let mainWindow: BrowserWindow | undefined;
+
+function send(channel: string, ...args: unknown[]): void {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, ...args);
+}
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -24,6 +36,9 @@ function createWindow(): BrowserWindow {
     if (/^https?:\/\//.test(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });
+  win.webContents.on('will-navigate', (e, url) => {
+    if (!url.startsWith('file:') && !url.startsWith(process.env.ELECTRON_RENDERER_URL ?? '\0')) e.preventDefault();
+  });
   if (process.env.ELECTRON_RENDERER_URL) {
     void win.loadURL(process.env.ELECTRON_RENDERER_URL);
   } else {
@@ -32,31 +47,39 @@ function createWindow(): BrowserWindow {
   return win;
 }
 
-function registerIpc(): void {
-  ipcMain.handle(IPC.appInfo, (): AppInfo => ({
-    name: 'Switchboard',
-    version: app.getVersion(),
-    platform: process.platform,
-  }));
-}
-
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    const [win] = BrowserWindow.getAllWindows();
-    if (win) {
-      if (win.isMinimized()) win.restore();
-      win.focus();
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
     }
   });
+
   void app.whenReady().then(() => {
-    registerIpc();
-    createWindow();
+    const services = new Services({
+      userDataDir: app.getPath('userData'),
+      ...(process.env.SWITCHBOARD_BIN_DIR ? { binDir: process.env.SWITCHBOARD_BIN_DIR } : {}),
+      onSessionEvent: (id, event) => send(IPC.onSessionEvent, id, event),
+      onSessionMeta: (meta) => send(IPC.onSessionMeta, meta),
+    });
+    services.router.onChange((status) => send(IPC.onRouter, status));
+    registerIpc(services, () => mainWindow);
+    mainWindow = createWindow();
+
+    let quitting = false;
+    app.on('before-quit', (e) => {
+      if (quitting) return;
+      e.preventDefault();
+      quitting = true;
+      void services.shutdown().finally(() => app.quit());
+    });
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+      if (BrowserWindow.getAllWindows().length === 0) mainWindow = createWindow();
     });
   });
+
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
   });

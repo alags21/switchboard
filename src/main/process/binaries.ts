@@ -7,6 +7,8 @@ export interface ResolveOptions {
   exists?: (path: string) => boolean;
   /** An absolute path the user configured; used when it exists. */
   override?: string;
+  /** Also look in common install folders missing from PATH (default true). */
+  searchKnownDirs?: boolean;
 }
 
 /** Folders CLIs are commonly installed in but that may be missing from PATH (e.g. app launched from the Start menu). */
@@ -46,7 +48,8 @@ export function resolveBinary(name: string, opts: ResolveOptions): string | null
   const isWin = opts.platform === 'win32';
   const path = isWin ? win32 : posix;
   const pathVar = opts.env.PATH ?? opts.env.Path ?? '';
-  const dirs = [...pathVar.split(isWin ? ';' : ':'), ...knownDirs(String(opts.platform), opts.env)].filter(Boolean);
+  const known = opts.searchKnownDirs === false ? [] : knownDirs(String(opts.platform), opts.env);
+  const dirs = [...pathVar.split(isWin ? ';' : ':'), ...known].filter(Boolean);
   const exts = isWin
     ? (opts.env.PATHEXT ?? '.COM;.EXE;.BAT;.CMD')
         .split(';')
