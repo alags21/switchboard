@@ -4,12 +4,13 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 // Files that must contain example paths to test this check.
-const ALLOW_FILES = new Set(['scripts/check-hygiene.test.mjs']);
+const ALLOW_FILES = new Set(['scripts/check-hygiene.test.mjs', 'scripts/sanitize-fixtures.test.mjs']);
 const PLACEHOLDER_USERS = new Set(['user', 'runneradmin', 'public', 'default']);
 
 const RULES = [
   { name: 'Windows home path', re: /[A-Za-z]:(?:\\{1,2}|\/)Users(?:\\{1,2}|\/)([A-Za-z0-9._-]+)/g, user: 1 },
   { name: 'macOS home path', re: /\/Users\/([A-Za-z0-9._-]+)/g, user: 1 },
+  { name: 'home path (slug form)', re: /\b[A-Za-z]--Users-([A-Za-z0-9_]+)-/g, user: 1 },
   { name: 'GitHub token', re: /\bgh[pousr]_[A-Za-z0-9]{30,}/g },
   { name: 'Anthropic key', re: /\bsk-ant-[A-Za-z0-9_-]{20,}/g },
   { name: 'OpenAI key', re: /\bsk-(?:proj-)?[A-Za-z0-9]{32,}/g },
