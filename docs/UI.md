@@ -67,8 +67,9 @@ subagents(events: SessionEvent[]): SubagentActivity[]
 sessionStats(events: SessionEvent[]): SessionStats
 // SessionStats = { inputTokens; outputTokens; cacheReadTokens; cacheWriteTokens; costUsd; toolCalls;
 //                  failedToolCalls; turns; durationMs; limits?: { window; utilization?; resetsAt? } }
-// usage events: when cumulative is false, sum them; when true, a later cumulative value replaces the previous
-// cumulative total of the same turn sequence (take the last cumulative per run, sum across runs).
+// usage events: a cumulative report (cumulative: true) is the engine session's running total and includes everything
+// reported before it, so the total is the latest cumulative report plus the non-cumulative reports after it
+// (recorded: Codex resume 195391 in after 135055; Qwen resume 69184 = 38064 + 31120). With no cumulative report, sum.
 // costUsd sums costUsd where present. toolCalls = tool.started count; failedToolCalls = tool.finished with ok false.
 // turns = number of run.started. durationMs = sum over runs of (run.exited.ts - run.started.ts).
 // limits = the latest limits event.
