@@ -1,0 +1,44 @@
+appId: com.alags21.switchboard
+productName: Switchboard
+copyright: Copyright © 2026 alags21
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+asarUnpack: []
+npmRebuild: false # no native modules
+win:
+  icon: build/icon.ico
+  executableName: Switchboard
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false # per-user install, no admin prompt
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Switchboard
+  uninstallDisplayName: Switchboard
+  artifactName: ${name}-${version}-setup.${ext}
+portable:
+  artifactName: ${name}-${version}-portable.${ext}
+mac:
+  icon: build/icon.png
+  target: dmg
+  identity: null
+dmg:
+  artifactName: ${name}-${version}.${ext}
+linux:
+  icon: build/icon.png
+  target: [AppImage]
+  category: Development
+appImage:
+  artifactName: ${name}-${version}.${ext}
+publish: null

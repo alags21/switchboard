@@ -15,9 +15,23 @@ drive the built app. See `docs/TESTING.md`.
 | 2. Sessions    | `SessionManager` (start, follow-up turn, cancel, stall watchdog, local queue, crash recovery); `SessionStore` (JSONL + index, corruption recovery); settings store; engine detection and auth status                                             | Fake-CLI runs go through the full lifecycle; restart recovers interrupted sessions                                                                    | Done (PR #3) |
 | 3. Router      | TypeScript port of the proven router: transforms, probe state machine, proxy with fallback/hold/stream-cut handling; local server health                                                                                                         | Integration tests with a fake upstream and fake local server: down, slow, recover, mid-request drop, mid-stream cut, client disconnect, mixed history | Done (PR #4) |
 | 4. App UI      | Typed preload API; Mission control (sessions, live stream, files, subagents, route, session stats); Dispatch (engines, permissions, fallback, checks); Settings (engine paths, sign in, local model, router); live updates over IPC              | E2E with fake CLIs: dispatch → events render → files/subagents panels update → follow-up → cancel                                                     | Done (PR #5) |
-| 5. Metrics     | Battery/power sampling; per-session and per-engine aggregates; route timeline; Metrics screen                                                                                                                                                    | Aggregates unit-tested; screen renders recorded sessions                                                                                              | In review    |
-| 6. Ship        | electron-builder Windows installer + portable exe; release workflow on tags; README install guide; real runs on this machine against Claude, Codex, local and Auto with a simulated outage                                                       | A tagged release with an installer that runs these real tasks                                                                                         |              |
+| 5. Metrics     | Battery/power sampling; per-session and per-engine aggregates; route timeline; Metrics screen                                                                                                                                                    | Aggregates unit-tested; screen renders recorded sessions                                                                                              | Done (PR #6) |
+| 6. Ship        | electron-builder Windows installer + portable exe; release workflow on tags; README install guide; real runs on this machine against Claude, Codex, local and Auto with a simulated outage                                                       | A tagged release with an installer that runs these real tasks                                                                                         | In review    |
 | Later          | Race mode (worktrees), handoff between engines, approval dialogs through Claude's permission prompt tool, Dispatch verifier, macOS/Linux packages                                                                                                |                                                                                                                                                       |              |
+
+## Phase 6 verification (2026-12-29, Windows 11, packaged app)
+
+Real engines through `dist/win-unpacked/Switchboard.exe`, driven by Playwright through the app's own API:
+
+| Run                                                                                         | Result                                                                                                 |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Claude Code, auto-edit, fix a bug                                                           | Fixed; Read ×2 + Edit captured as tool calls and file touches                                          |
+| Codex, auto-edit, fix a bug and run the tests                                               | Fixed in 24 s; shell commands + file change captured                                                   |
+| Local Qwen Code, fix a bug                                                                  | Fixed in 36 s; reads and edit captured                                                                 |
+| Auto mode, network dropped 4 s into the task (simulated in front of the real Anthropic API) | Switched to local ("probe failed"), the local model finished the fix, the switch shows in the timeline |
+
+Found and fixed by these runs: Codex prints its sign-in status to stderr (it showed as signed out); the composer
+filled the view when no banner was shown.
 
 ## Decisions (and why)
 

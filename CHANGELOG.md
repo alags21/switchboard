@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-29)
 
+First release.
+
+- Phase 6: Windows installer and portable exe (unsigned), app icon, release workflow on version tags,
+  packaged-app smoke test in CI, verified with real Claude Code, Codex, local and Auto-mode runs.
 - Phase 5: battery and power draw (Windows, macOS, Linux) in the top bar and Metrics; per-engine totals and
   route-switch history; fix: Codex sign-in status is printed to stderr and was read as signed out.
 - Phase 4: the app UI: mission control (session list, live timeline with nested subagents, files, subagents,
