@@ -128,6 +128,13 @@ export class SessionManager {
     }
   }
 
+  /** Records a router switch in every running Auto session's timeline. */
+  routeChanged(change: { backend: 'cloud' | 'local'; reason: string }): void {
+    for (const id of this.active.keys()) {
+      if (this.get(id)?.mode === 'auto') this.emit(id, { type: 'route.changed', ...change });
+    }
+  }
+
   /** Deletes a session that isn't running. */
   remove(id: string): void {
     const meta = this.mustGet(id);

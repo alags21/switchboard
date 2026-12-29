@@ -1,7 +1,9 @@
+import { appendFile, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { app, BrowserWindow, shell } from 'electron';
 import { IPC } from '@shared/ipc';
 import { registerIpc } from './ipc';
+import { createRouterService } from './router/service';
 import { Services } from './services';
 
 // Tests point the app at temporary data and fake engines (docs/UI.md, "E2E setup").
@@ -47,6 +49,30 @@ function createWindow(): BrowserWindow {
   return win;
 }
 
+/** Starts the Auto-mode router; the app works without it (Auto is then unavailable, with the reason shown). */
+async function startRouterService(services: Services): Promise<void> {
+  const logDir = join(app.getPath('userData'), 'logs');
+  mkdirSync(logDir, { recursive: true });
+  const logFile = join(logDir, 'router.log');
+  const log = (line: string) => appendFile(logFile, `${new Date().toISOString()} ${line}\n`, () => {});
+  const settings = services.settings.load();
+  try {
+    services.router = await createRouterService({
+      router: settings.router,
+      local: settings.local,
+      log,
+      onRouteChange: (change) => services.sessions.routeChanged(change),
+    });
+    services.router.onChange((status) => send(IPC.onRouter, status));
+    send(IPC.onRouter, services.router.status());
+    // Latency changes on every probe; refresh the UI's view of it regularly.
+    setInterval(() => send(IPC.onRouter, services.router.status()), 5000).unref();
+  } catch (e) {
+    log(`router failed to start: ${String(e)}`);
+    send(IPC.onRouter, { running: false, error: `The router could not start: ${String(e)}` });
+  }
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -64,9 +90,9 @@ if (!app.requestSingleInstanceLock()) {
       onSessionEvent: (id, event) => send(IPC.onSessionEvent, id, event),
       onSessionMeta: (meta) => send(IPC.onSessionMeta, meta),
     });
-    services.router.onChange((status) => send(IPC.onRouter, status));
     registerIpc(services, () => mainWindow);
     mainWindow = createWindow();
+    if (!process.env.SWITCHBOARD_NO_ROUTER) void startRouterService(services);
 
     let quitting = false;
     app.on('before-quit', (e) => {
