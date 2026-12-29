@@ -22,8 +22,8 @@ export interface SessionManagerDeps {
   resolveBinary: (engine: EngineId) => string | null;
   /** Environment for Auto mode (the router URL), or null if the router isn't running. */
   autoEnv: () => Record<string, string> | null;
-  /** Extra environment for every run. */
-  extraEnv?: () => Record<string, string>;
+  /** Extra environment for a run of the given engine. */
+  extraEnv?: (engine: EngineId) => Record<string, string>;
   /** A run that prints nothing for this long gets a run.stalled event. */
   stallMs: number;
   onEvent: (sessionId: string, event: SessionEvent) => void;
@@ -212,7 +212,7 @@ export class SessionManager {
     );
     const env: Record<string, string> = {
       NO_COLOR: '1',
-      ...(this.deps.extraEnv?.() ?? {}),
+      ...(this.deps.extraEnv?.(meta.engine) ?? {}),
       ...(meta.mode === 'auto' ? (this.deps.autoEnv() ?? {}) : {}),
     };
     this.setMeta(id, { status: 'running', ...(newSessionId ? { engineSessionId: newSessionId } : {}) });

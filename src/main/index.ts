@@ -5,6 +5,7 @@ import { IPC } from '@shared/ipc';
 import { registerIpc } from './ipc';
 import { createRouterService } from './router/service';
 import { Services } from './services';
+import { readBattery } from './system/battery';
 
 // Tests point the app at temporary data and fake engines (docs/UI.md, "E2E setup").
 if (process.env.SWITCHBOARD_USER_DATA) app.setPath('userData', process.env.SWITCHBOARD_USER_DATA);
@@ -93,6 +94,12 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc(services, () => mainWindow);
     mainWindow = createWindow();
     if (!process.env.SWITCHBOARD_NO_ROUTER) void startRouterService(services);
+    const sampleSystem = async () => {
+      services.system = { battery: await readBattery() };
+      send(IPC.onSystem, services.system);
+    };
+    void sampleSystem();
+    setInterval(() => void sampleSystem(), 20_000).unref();
 
     let quitting = false;
     app.on('before-quit', (e) => {
