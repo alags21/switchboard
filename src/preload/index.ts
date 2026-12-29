@@ -39,7 +39,14 @@ const api: SwitchboardApi = {
     status: () => invoke(IPC.localStatus),
     start: () => invoke(IPC.localStart),
   },
+  remote: {
+    status: () => invoke(IPC.remoteStatus),
+    setEnabled: (enabled) => invoke(IPC.remoteSetEnabled, enabled),
+    startPairing: () => invoke(IPC.remoteStartPairing),
+    revoke: (id) => invoke(IPC.remoteRevoke, id),
+  },
   on: {
+    remote: (cb) => listen(IPC.onRemote, cb),
     sessionEvent: (cb) => listen(IPC.onSessionEvent, cb),
     sessionMeta: (cb) => listen(IPC.onSessionMeta, cb),
     router: (cb) => listen(IPC.onRouter, cb),

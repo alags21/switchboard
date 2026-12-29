@@ -35,6 +35,13 @@ export const SettingsSchema = z.object({
       startCommand: z.string().optional(),
     })
     .prefault({}),
+  /** Phone access (docs/REMOTE.md). Off by default. */
+  remote: z
+    .object({
+      enabled: z.boolean().default(false),
+      port: z.number().int().min(1024).max(65535).default(8765),
+    })
+    .prefault({}),
   recentProjects: z.array(z.string()).max(20).default([]),
 });
 

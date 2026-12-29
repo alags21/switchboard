@@ -74,6 +74,34 @@ export interface SystemStatus {
   battery: BatteryStatus | null;
 }
 
+export interface RemoteDevice {
+  id: string;
+  name: string;
+  createdAt: number;
+  lastSeenAt: number;
+}
+
+/** Phone access state (docs/REMOTE.md). */
+export interface RemoteStatus {
+  enabled: boolean;
+  running: boolean;
+  port: number;
+  /** URLs a phone on the same network can open. */
+  urls: string[];
+  devices: RemoteDevice[];
+  error?: string;
+}
+
+export interface PairingInfo {
+  /** First LAN URL + "/#pair=<token>". */
+  url: string;
+  /** 6-digit code to type instead of scanning. */
+  code: string;
+  expiresAt: number;
+  /** SVG markup of a QR code for `url`. */
+  qrSvg: string;
+}
+
 /** Channel names: one per request, plus push events from main. */
 export const IPC = {
   appInfo: 'app:info',
@@ -93,17 +121,24 @@ export const IPC = {
   routerSetMode: 'router:setMode',
   localStatus: 'local:status',
   localStart: 'local:start',
+  remoteStatus: 'remote:status',
+  remoteSetEnabled: 'remote:setEnabled',
+  remoteStartPairing: 'remote:startPairing',
+  remoteRevoke: 'remote:revoke',
   // main → renderer
   onSessionEvent: 'push:sessionEvent',
   onSessionMeta: 'push:sessionMeta',
   onRouter: 'push:router',
   onSystem: 'push:system',
+  onRemote: 'push:remote',
 } as const;
 
 export type Unsubscribe = () => void;
 
-/** The API the preload script exposes as `window.switchboard`. */
+/** The API the preload script exposes as `window.switchboard`, and the web client implements over HTTP. */
 export interface SwitchboardApi {
+  /** True in a phone/browser (web transport); absent on the desktop. */
+  isRemote?: boolean;
   appInfo(): Promise<AppInfo>;
   engines: {
     list(refresh?: boolean): Promise<EngineStatus[]>;
@@ -134,7 +169,15 @@ export interface SwitchboardApi {
     status(): Promise<LocalStatus>;
     start(): Promise<LocalStatus>;
   };
+  /** Phone access management (desktop only; the web client rejects these). */
+  remote: {
+    status(): Promise<RemoteStatus>;
+    setEnabled(enabled: boolean): Promise<RemoteStatus>;
+    startPairing(): Promise<PairingInfo>;
+    revoke(deviceId: string): Promise<RemoteStatus>;
+  };
   on: {
+    remote(cb: (status: RemoteStatus) => void): Unsubscribe;
     sessionEvent(cb: (sessionId: string, event: SessionEvent) => void): Unsubscribe;
     sessionMeta(cb: (meta: SessionMeta) => void): Unsubscribe;
     router(cb: (status: RouterStatus) => void): Unsubscribe;
