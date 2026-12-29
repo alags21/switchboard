@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Phase 4: the app UI: mission control (session list, live timeline with nested subagents, files, subagents,
+  session stats, route), dispatch with engine availability and permission levels, settings (engine status and
+  sign-in, local model, router), basic metrics; the router starts with the app and Auto sessions record switches.
 - Phase 3: router for Auto mode (TypeScript port of the tested prototype): request transforms both ways,
   connectivity state machine with hysteresis and hold, streaming proxy with local fallback and stream-cut handling.
 - Phase 2: settings and session stores (atomic writes, crash and corruption recovery), engine detection with
