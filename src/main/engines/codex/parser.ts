@@ -144,13 +144,14 @@ export function unwrapError(raw: unknown): { message: string; code?: string } {
   let code: string | undefined;
   for (let depth = 0; depth < 4; depth++) {
     if (typeof value === 'string') {
-      const t = value.trim();
-      if (!(t.startsWith('{') || t.startsWith('['))) return { message: value, ...(code ? { code } : {}) };
+      const text = value;
+      const t = text.trim();
+      if (!(t.startsWith('{') || t.startsWith('['))) return { message: text, ...(code ? { code } : {}) };
       try {
         value = JSON.parse(t);
         continue;
       } catch {
-        return { message: value, ...(code ? { code } : {}) };
+        return { message: text, ...(code ? { code } : {}) };
       }
     }
     if (isObj(value)) {

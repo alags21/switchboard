@@ -95,6 +95,21 @@ export { truncateOutput };
 
 export const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
+/** Sums Claude Code's per-model usage for this turn (subagents included); undefined when absent or empty. */
+function turnUsage(models: unknown) {
+  if (!isObj(models)) return undefined;
+  const entries = Object.values(models).filter(isObj);
+  if (entries.length === 0) return undefined;
+  const sum = (key: string) => entries.reduce((n, m) => n + (typeof m[key] === 'number' ? (m[key] as number) : 0), 0);
+  return {
+    inputTokens: sum('inputTokens'),
+    outputTokens: sum('outputTokens'),
+    cacheReadTokens: sum('cacheReadInputTokens'),
+    cacheWriteTokens: sum('cacheCreationInputTokens'),
+    costUsd: sum('costUSD'),
+  };
+}
+
 /**
  * Parser for the stream-json format Claude Code and Qwen Code share (system/init, assistant, user tool_result,
  * result). Engine-specific lines are handled by `extra` before the shared rules run.
@@ -203,7 +218,9 @@ export class StreamJsonParser {
 
   private result(obj: Record<string, unknown>): EngineEvent[] {
     const events: EngineEvent[] = [];
-    const u = isObj(obj.usage) ? obj.usage : undefined;
+    const turn = turnUsage(obj.model_usage_since_last_result);
+    if (turn) events.push({ type: 'usage', ...turn, cumulative: this.opts.cumulativeUsage });
+    const u = !turn && isObj(obj.usage) ? obj.usage : undefined;
     if (u) {
       const num = (v: unknown) => (typeof v === 'number' ? v : undefined);
       const cacheRead = num(u.cache_read_input_tokens);

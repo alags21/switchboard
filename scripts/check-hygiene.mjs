@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 // Files that must contain example paths to test this check.
-const ALLOW_FILES = new Set(['scripts/check-hygiene.test.mjs']);
+const ALLOW_FILES = new Set(['scripts/check-hygiene.test.mjs', 'scripts/sanitize-fixtures.test.mjs']);
 const PLACEHOLDER_USERS = new Set(['user', 'runneradmin', 'public', 'default']);
 
 const RULES = [

@@ -44,8 +44,6 @@ describe('fixture sanitizer', () => {
   });
 
   it('neutralizes stderr lines about the user MCP servers', () => {
-    expect(sanitizeStderr('ok\nMCP server "todoist" needs auth\nbye')).toBe(
-      'ok\n[sanitized: MCP server notice]\nbye',
-    );
+    expect(sanitizeStderr('ok\nMCP server "todoist" needs auth\nbye')).toBe('ok\n[sanitized: MCP server notice]\nbye');
   });
 });
