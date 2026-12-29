@@ -49,6 +49,13 @@ describe('resolveBinary on Windows', () => {
     );
   });
 
+  it('can be limited to PATH only (tests use fake engines and must not find real ones)', () => {
+    const exists = fs('C:\Users\user\.local\bin\claude.exe');
+    expect(
+      resolveBinary('claude', { platform: 'win32', env: { ...winEnv, PATH: 'C:\fake' }, exists, searchKnownDirs: false }),
+    ).toBeNull();
+  });
+
   it('returns null when the binary is nowhere', () => {
     expect(resolveBinary('qwen', { platform: 'win32', env: winEnv, exists: fs() })).toBeNull();
   });
